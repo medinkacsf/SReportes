@@ -1,0 +1,39 @@
+{
+  "expo": {
+    "name": "Reportes Mantenimiento",
+    "slug": "reportes-mantenimiento",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "android": {
+      "package": "mx.edu.escuela.reportesmantenimiento",
+      "versionCode": 1,
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "La app necesita la cámara para tomar fotografías del problema de mantenimiento.",
+          "photosPermission": "La app necesita acceso a tus fotos para adjuntar una imagen al reporte.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "La app usa tu ubicación para registrar dónde está el problema de mantenimiento."
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "e28683f3-9d6d-4e21-98f9-e0c94b4a5ca1"
+      }
+    }
+  }
+}

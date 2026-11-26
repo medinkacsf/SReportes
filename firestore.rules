@@ -1,0 +1,42 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function esAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/usuarios/$(request.auth.uid))
+        && get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.rol == 'admin';
+    }
+
+    // El rol se asigna solo desde la consola de Firebase; la app nunca lo escribe
+    match /usuarios/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    match /reportes/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.estado == 'Pendiente';
+
+      allow read: if request.auth != null
+        && (resource.data.userId == request.auth.uid || esAdmin());
+
+      allow update: if request.auth != null && (
+        // El administrador cambia estado, historial y foto de solución
+        (esAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['estado', 'historial', 'fotoSolucion', 'confirmado', 'updatedAt']))
+        ||
+        // El solicitante solo confirma o reabre un reporte que ya está Resuelto
+        (resource.data.userId == request.auth.uid
+          && resource.data.estado == 'Resuelto'
+          && request.resource.data.estado in ['Resuelto', 'En proceso']
+          && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['estado', 'historial', 'confirmado', 'updatedAt']))
+      );
+
+      allow delete: if false;
+    }
+  }
+}
